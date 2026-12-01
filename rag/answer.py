@@ -8,7 +8,7 @@ from chromadb.api.models.Collection import Collection
 from llm.ollama_client import chat
 from rag.context import build_context
 from rag.embeddings import EmbeddingEncoder, load_embedding_model
-from rag.retriever import retrieve_chunks
+from rag.retriever import DEFAULT_LIMIT, DefaultLimit, retrieve_chunks
 from rag.vector_store import open_collection
 
 
@@ -25,7 +25,7 @@ def answer_question(
     collection: Collection,
     *,
     model: EmbeddingEncoder,
-    top_k: int = 3,
+    top_k: int | DefaultLimit = DEFAULT_LIMIT,
 ) -> str:
     """Retrieve evidence once, then ask the local model for a grounded answer."""
     if not isinstance(question, str):
@@ -50,7 +50,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Answer from the default persistent collection."""
     parser = argparse.ArgumentParser(description="Answer from indexed Markdown with local Qwen.")
     parser.add_argument("question")
-    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--top-k", type=int, default=DEFAULT_LIMIT)
     args = parser.parse_args(argv)
     model = load_embedding_model()
     collection = open_collection()

@@ -134,7 +134,7 @@ not necessarily offline. The persistent index is in Git-ignored `chroma_db/`.
 ## Architecture and tool safety
 
 ```text
-User -> CLI or FastAPI -> manual agent loop -> Qwen through Ollama
+User -> CLI or FastAPI -> LangGraph or manual loop -> Qwen through Ollama
                                ^
                                | tool decision and observation
                                v
@@ -149,7 +149,13 @@ For `search_docs`, evidence flows through:
 
 ```text
 Markdown -> chunks -> MiniLM embeddings -> ChromaDB
-Question -> MiniLM embedding -> Top-K chunks -> grounded context -> Ollama answer
+Question -> MiniLM embedding -> ChromaDB candidates
+                                 |
+                                 v
+                         Optional Cross-Encoder
+                                 |
+                                 v
+                 Top-K evidence -> grounded context -> Ollama answer
 ```
 
 MiniLM creates search vectors; Qwen generates text. No retrieved chunks produces
@@ -230,6 +236,94 @@ at Top-3 and prints the retrieved excerpts and any supporting rank. The runner
 returns exit status 0 when all selected cases pass and 1 when any fails.
 Compare factual claims, file paths, and quotations with the displayed evidence
 to catch unsupported claims beyond the automated checks.
+
+## Optional Cross-Encoder re-ranking
+
+By default `rag.query`, `rag.answer`, and `search_docs` use vector retrieval
+with K=3. After indexing `documents/`, run the original query or enable the
+Cross-Encoder with the existing sentence-transformers installation.
+
+```sh
+./.venv/bin/python -m rag.query "How does retrieval work?"
+env RERANKER_ENABLED=true RERANKER_DEVICE=cpu \
+  ./.venv/bin/python -m rag.query "How does retrieval work?"
+```
+
+On Windows, use `.\.venv\Scripts\python.exe` and set variables in PowerShell
+with `$env:RERANKER_ENABLED = 'true'` and `$env:RERANKER_DEVICE = 'cpu'`.
+The CLI, API, and bundled MCP client forward re-ranking settings when they
+start the server. Set the variables in the MCP server environment when using
+an external host.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `RERANKER_ENABLED` | `false` | Enable local Cross-Encoder scoring |
+| `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L6-v2` | English passage ranking checkpoint or local model path |
+| `RERANKER_DEVICE` | `auto` | Choose CUDA if available, or set `cpu`, `cuda`, or `cuda:0` |
+| `RERANKER_CANDIDATE_K` | `20` | Number of vector candidates, at least the final K |
+| `RERANKER_TOP_K` | `5` | Final evidence count when enabled |
+| `RERANKER_BATCH_SIZE` | `16` | Pairs per scoring batch |
+| `RERANKER_MAX_LENGTH` | `512` | Token limit for each query-passage pair |
+| `RERANKER_FALLBACK_ENABLED` | `true` | Return vector results on scoring failure |
+| `RERANKER_REVISION` | Hub default | Pin the model revision for repeatable runs |
+
+Use `--top-k` with either standalone RAG command to override the final count.
+The re-ranker jointly scores the question and each candidate, sorts by
+descending score, and preserves the original cosine distance, chunk ID and
+metadata. The model runs on CPU and can use an NVIDIA GPU with a compatible
+PyTorch CUDA build and driver. Its 22.7 million parameters take roughly 91 MB
+as FP32 weights, plus inference memory that depends on batch size and input
+length. First use downloads the weights unless they are already cached. Once
+both models are cached, `HF_HUB_OFFLINE=1` prevents Hub lookups.
+[Cross-Encoder model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
+
+To demonstrate recovery, supply a model path that does not exist after
+indexing the documents. Expect a `rerank_failure` log on stderr followed by
+vector-ranked results on stdout. The example uses a Unix path. On Windows,
+set `RERANKER_MODEL` to a missing absolute path with PowerShell.
+
+```sh
+env RERANKER_ENABLED=true RERANKER_DEVICE=cpu \
+  RERANKER_MODEL=/tmp/agentic-rag-intentionally-missing-model \
+  ./.venv/bin/python -m rag.query "How does retrieval work?"
+```
+
+## Retrieval evaluation and benchmarking
+
+Both commands build a fresh temporary Chroma index from the dataset's corpus
+path. They run independently of Ollama and leave the application index alone.
+The pinned commands below reproduce the supplied CPU smoke experiment.
+
+```sh
+./.venv/bin/python -m pip install -r benchmarks/requirements.txt
+./.venv/bin/python -m benchmarks.evaluate --top-k 3 \
+  --embedding-revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+./.venv/bin/python -m benchmarks.compare --embedding-device cpu --reranker-device cpu \
+  --embedding-revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 \
+  --reranker-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a --repeats 5
+```
+
+On Windows, use `.\.venv\Scripts\python.exe` and enter each command on one line.
+Use `--dataset` for another labeled set and `--output` to keep runs in separate
+directories. The JSON exports record the corpus fingerprint, data split, model
+revisions, Chroma configuration, hardware, software, timestamp and Git state.
+The comparison shares vector candidates across each pair, reports startup
+time separately, and writes per-query differences and seven charts.
+
+In the measured CPU smoke comparison with 20 requested candidates and K=5,
+MRR went from 0.698 to 0.938 and nDCG@5 from 0.769 to 0.939. Recall@5 stayed at
+1.000 and Precision@5 at 0.275. Three queries improved by nDCG, one regressed
+and four were unchanged. For the query about when the agent runs retrieval,
+a supporting passage dropped from rank 3 to rank 4. Warm P50 rose from
+14.7 ms to 398.3 ms with one PyTorch CPU thread. All candidate settings
+above nine ran on the same nine chunks. These ten fixture queries cover one
+English document and lack independent review. Their results establish that
+the measurement workflow runs.
+
+- [Vector-only baseline](benchmarks/results/baseline.json)
+- [Comparative report and plots](benchmarks/results/benchmark_report.md)
+- [Per-query results](benchmarks/results/per_query_results.csv)
+- [Advanced retrieval roadmap and metric conventions](docs/advanced-retrieval-roadmap.md)
 
 ## Learning roadmap
 

@@ -1,0 +1,309 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-01T20:15:37.670497+00:00",
+    "git_commit": "e6aa354df1e57bce4f4201f08bdcd19d60db80e0",
+    "git_dirty": true,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "embedding_device": "cpu",
+    "embedding_model_init_ms": 177.1284310016199,
+    "index_build_ms": 501.78108000000066,
+    "vector_db": {
+      "engine": "ChromaDB",
+      "collection": "document_chunks",
+      "configuration": {
+        "hnsw": {
+          "space": "cosine",
+          "ef_construction": 100,
+          "ef_search": 100,
+          "max_neighbors": 16,
+          "resize_factor": 1.2,
+          "sync_threshold": 1000
+        },
+        "spann": null,
+        "embedding_function": null
+      },
+      "index": "fresh temporary persistent"
+    },
+    "dataset": {
+      "version": "smoke-v1",
+      "split": "smoke",
+      "sha256": "30f59c0496efb353e5c2cb0024a577f1fcb5b9e58a39bfb5aad40c826730716d"
+    },
+    "corpus": {
+      "path": "documents/",
+      "sha256": "aee453b10b0986f58d7083c46e3976e7e0bdef67f293fe77f2f0bc7881d3beb9",
+      "chunk_count": 9
+    },
+    "chunking": {
+      "size": 500,
+      "overlap": 50,
+      "units": "characters"
+    },
+    "hardware": {
+      "platform": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+      "machine": "x86_64",
+      "cpu": "Intel(R) Core(TM) i7-10700F CPU @ 2.90GHz",
+      "logical_cpus": 16,
+      "torch_threads": 1,
+      "cuda": "13.2",
+      "gpu": null
+    },
+    "software": {
+      "python": "3.14.10",
+      "chromadb": "1.5.9",
+      "sentence-transformers": "6.0.1",
+      "transformers": "5.24.0",
+      "torch": "2.15.0"
+    }
+  },
+  "first_query_ms": 14.346658001159085,
+  "retrieval": "vector-only",
+  "top_k": 3,
+  "query_count": 10,
+  "answerable_count": 8,
+  "precision_at_k": 0.375,
+  "recall_at_k": 0.8125,
+  "mrr": 0.6666666666666666,
+  "mrr_at_k": 0.6666666666666666,
+  "ndcg_at_k": 0.7020207769378038,
+  "hit_rate_at_k": 0.875,
+  "unanswerable_count": 2,
+  "unanswerable_returned_results": 2,
+  "retrieval_ms": {
+    "mean": 14.06845749970671,
+    "p50": 14.414008500352793,
+    "p95": 15.530105849575193
+  },
+  "queries": [
+    {
+      "id": "s01",
+      "query": "What are the default chunk size and overlap?",
+      "category": "factual",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::0": 2
+      },
+      "ranking": [
+        "documents/README.md::2",
+        "documents/README.md::0",
+        "documents/README.md::1"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "mrr_at_k": 0.5,
+      "ndcg_at_k": 0.6309297535714574,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 12.204757000290556
+    },
+    {
+      "id": "s02",
+      "query": "Where are the numbered passages and their offsets kept?",
+      "category": "semantic",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::1": 2
+      },
+      "ranking": [
+        "documents/README.md::0",
+        "documents/README.md::2",
+        "documents/README.md::1"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.3333333333333333,
+      "mrr_at_k": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 14.1610140017292
+    },
+    {
+      "id": "s03",
+      "query": "What distance metric does ChromaDB use when finding neighboring vectors?",
+      "category": "technical",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::2": 2
+      },
+      "ranking": [
+        "documents/README.md::2",
+        "documents/README.md::1",
+        "documents/README.md::4"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 12.634807999347686
+    },
+    {
+      "id": "s04",
+      "query": "Which tool should I use to find a literal source-code identifier instead of related prose?",
+      "category": "similar-terminology",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::7": 2
+      },
+      "ranking": [
+        "documents/README.md::7",
+        "documents/README.md::0",
+        "documents/README.md::1"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 15.294173999791383
+    },
+    {
+      "id": "s05",
+      "query": "Can I search without generating an answer?",
+      "category": "ambiguous",
+      "notes": "Interpreted as documentation retrieval without Qwen.",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::3": 2,
+        "documents/README.md::2": 1
+      },
+      "ranking": [
+        "documents/README.md::6",
+        "documents/README.md::3",
+        "documents/README.md::7"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "mrr_at_k": 0.5,
+      "ndcg_at_k": 0.52129602861432,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 15.129436998904566
+    },
+    {
+      "id": "s06",
+      "query": "How do I refresh the index after an edit, and what happens to obsolete chunks?",
+      "category": "multi-chunk",
+      "notes": "Requires multiple chunks of one document.",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::1": 2,
+        "documents/README.md::2": 2
+      },
+      "ranking": [
+        "documents/README.md::2",
+        "documents/README.md::1",
+        "documents/README.md::0"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 15.72314099939831
+    },
+    {
+      "id": "s07",
+      "query": "When does the agent run documentation retrieval?",
+      "category": "technical",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::6": 2,
+        "documents/README.md::5": 1
+      },
+      "ranking": [
+        "documents/README.md::6",
+        "documents/README.md::7",
+        "documents/README.md::5"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "mrr_at_k": 1.0,
+      "ndcg_at_k": 0.9639404333166532,
+      "hit_rate_at_k": 1.0,
+      "retrieval_ms": 14.667002998976386
+    },
+    {
+      "id": "s08",
+      "query": "How do I configure SAML single sign-on?",
+      "category": "unanswerable",
+      "notes": "",
+      "answerable": false,
+      "relevance": {},
+      "ranking": [
+        "documents/README.md::8",
+        "documents/README.md::5",
+        "documents/README.md::6"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": null,
+      "recall_at_k": null,
+      "mrr": null,
+      "mrr_at_k": null,
+      "ndcg_at_k": null,
+      "hit_rate_at_k": null,
+      "retrieval_ms": 14.155916000163415
+    },
+    {
+      "id": "s09",
+      "query": "Which model generates text, and which one creates search vectors?",
+      "category": "similar-terminology",
+      "notes": "",
+      "answerable": true,
+      "relevance": {
+        "documents/README.md::4": 2
+      },
+      "ranking": [
+        "documents/README.md::0",
+        "documents/README.md::6",
+        "documents/README.md::7"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "mrr_at_k": 0.0,
+      "ndcg_at_k": 0.0,
+      "hit_rate_at_k": 0.0,
+      "retrieval_ms": 14.838434999546735
+    },
+    {
+      "id": "s10",
+      "query": "How long are audit logs retained?",
+      "category": "unanswerable",
+      "notes": "",
+      "answerable": false,
+      "relevance": {},
+      "ranking": [
+        "documents/README.md::2",
+        "documents/README.md::6",
+        "documents/README.md::4"
+      ],
+      "retrieved_count": 3,
+      "precision_at_k": null,
+      "recall_at_k": null,
+      "mrr": null,
+      "mrr_at_k": null,
+      "ndcg_at_k": null,
+      "hit_rate_at_k": null,
+      "retrieval_ms": 11.875889998918865
+    }
+  ]
+}

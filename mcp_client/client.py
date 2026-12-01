@@ -22,9 +22,11 @@ def connect(server: StdioServerParameters | None = None) -> Client:
             args=["-m", "mcp_server.server"],
             cwd=str(Path(__file__).resolve().parents[1]),
             env={
-                key: os.environ[key]
-                for key in ("PROJECT_ROOT", "OLLAMA_MODEL", "OLLAMA_HOST")
-                if key in os.environ
+                key: value
+                for key, value in os.environ.items()
+                if key in {"PROJECT_ROOT", "OLLAMA_MODEL", "OLLAMA_HOST", "HF_HOME",
+                           "HF_HUB_CACHE", "HF_HUB_OFFLINE", "CUDA_VISIBLE_DEVICES"}
+                or key.startswith("RERANKER_")
             },
         )
     return Client(server, mode="legacy")

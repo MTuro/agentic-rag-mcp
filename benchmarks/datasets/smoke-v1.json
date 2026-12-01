@@ -1,0 +1,19 @@
+{
+  "version": "smoke-v1",
+  "split": "smoke",
+  "corpus": "documents/",
+  "corpus_sha256": "aee453b10b0986f58d7083c46e3976e7e0bdef67f293fe77f2f0bc7881d3beb9",
+  "notes": "Small, hand-authored fixture for exercising the evaluator. Judgments are illustrative and have no independent review. Integer grades: 1 supporting, 2 directly answers.",
+  "queries": [
+    {"id": "s01", "query": "What are the default chunk size and overlap?", "category": "factual", "relevance": {"documents/README.md::0": 2}},
+    {"id": "s02", "query": "Where are the numbered passages and their offsets kept?", "category": "semantic", "relevance": {"documents/README.md::1": 2}},
+    {"id": "s03", "query": "What distance metric does ChromaDB use when finding neighboring vectors?", "category": "technical", "relevance": {"documents/README.md::2": 2}},
+    {"id": "s04", "query": "Which tool should I use to find a literal source-code identifier instead of related prose?", "category": "similar-terminology", "relevance": {"documents/README.md::7": 2}},
+    {"id": "s05", "query": "Can I search without generating an answer?", "category": "ambiguous", "relevance": {"documents/README.md::3": 2, "documents/README.md::2": 1}, "notes": "Interpreted as documentation retrieval without Qwen."},
+    {"id": "s06", "query": "How do I refresh the index after an edit, and what happens to obsolete chunks?", "category": "multi-chunk", "relevance": {"documents/README.md::1": 2, "documents/README.md::2": 2}, "notes": "Requires multiple chunks of one document."},
+    {"id": "s07", "query": "When does the agent run documentation retrieval?", "category": "technical", "relevance": {"documents/README.md::6": 2, "documents/README.md::5": 1}},
+    {"id": "s08", "query": "How do I configure SAML single sign-on?", "category": "unanswerable", "relevance": {}},
+    {"id": "s09", "query": "Which model generates text, and which one creates search vectors?", "category": "similar-terminology", "relevance": {"documents/README.md::4": 2}},
+    {"id": "s10", "query": "How long are audit logs retained?", "category": "unanswerable", "relevance": {}}
+  ]
+}

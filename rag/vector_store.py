@@ -1,11 +1,13 @@
 """Persist supplied chunk embeddings and search them with local ChromaDB."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from numbers import Real
 from pathlib import Path
 
 import chromadb
+from chromadb.api.client import Client
 from chromadb.api.models.Collection import Collection
 from chromadb.config import Settings
 
@@ -39,6 +41,22 @@ def open_collection(
     name: str = "document_chunks",
 ) -> Collection:
     """Open a local cosine collection without automatic embedding or telemetry."""
+    return _open_collection(project_root, name)[1]
+
+
+@contextmanager
+def managed_collection(
+    *, project_root: Path = PROJECT_ROOT, name: str = "document_chunks"
+) -> Iterator[Collection]:
+    """Release database handles after a caller finishes with the collection."""
+    client, collection = _open_collection(project_root, name)
+    try:
+        yield collection
+    finally:
+        client.close()
+
+
+def _open_collection(project_root: Path, name: str) -> tuple[Client, Collection]:
     if not isinstance(project_root, Path):
         raise TypeError("project_root must be a Path.")
     if not isinstance(name, str):
@@ -51,6 +69,7 @@ def open_collection(
     if directory.exists() and not directory.is_dir():
         raise ValueError("Chroma database path must be a directory.")
 
+    client = None
     try:
         client = chromadb.PersistentClient(
             path=str(directory), settings=Settings(anonymized_telemetry=False)
@@ -62,11 +81,14 @@ def open_collection(
         )
         configuration = collection.configuration
     except Exception as exc:
+        if client is not None:
+            client.close()
         raise VectorStoreError(f"Could not open Chroma collection {name!r}: {exc}") from exc
 
     if (configuration.get("hnsw") or {}).get("space") != "cosine":
+        client.close()
         raise ValueError("Existing collection must use cosine distance; it was not changed.")
-    return collection
+    return client, collection
 
 
 def _validate_vector(vector: Sequence[float]) -> None:

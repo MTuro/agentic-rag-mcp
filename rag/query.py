@@ -4,14 +4,15 @@ import argparse
 from collections.abc import Sequence
 
 from rag.embeddings import load_embedding_model
-from rag.retriever import retrieve_chunks
+from rag.reranker import RerankedResult
+from rag.retriever import DEFAULT_LIMIT, retrieve_chunks
 from rag.vector_store import open_collection
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Retrieve evidence from indexed Markdown.")
     parser.add_argument("question", help="Question to embed and search for")
-    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--top-k", type=int, default=DEFAULT_LIMIT)
     return parser
 
 
@@ -33,7 +34,8 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     for rank, result in enumerate(results, start=1):
         source = result.chunk.metadata.get("source", "unknown")
-        print(f"[{rank}] source={source} distance={result.distance:.6f}")
+        score = f" rerank_score={result.rerank_score:.6f}" if isinstance(result, RerankedResult) else ""
+        print(f"[{rank}] source={source} distance={result.distance:.6f}{score}")
         print(f"metadata={result.chunk.metadata}")
         print(result.chunk.content)
         if rank != len(results):

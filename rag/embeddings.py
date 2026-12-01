@@ -39,12 +39,20 @@ class EmbeddingEncoder(Protocol):
     ) -> object: ...
 
 
-def load_embedding_model() -> SentenceTransformer:
+def load_embedding_model(
+    *, device: str | None = None, revision: str | None = None
+) -> SentenceTransformer:
     """Load the fixed local embedding model without trusting remote code."""
     try:
+        options = {}
+        if device is not None:
+            options["device"] = device
+        if revision is not None:
+            options["revision"] = revision
         return SentenceTransformer(
             DEFAULT_EMBEDDING_MODEL,
             trust_remote_code=False,
+            **options,
         )
     except Exception as exc:
         raise EmbeddingError(
